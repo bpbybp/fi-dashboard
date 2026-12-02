@@ -1747,7 +1747,7 @@
         "value_type": "index",
         "frequency": "monthly",
         "seasonal_adjustment": "SA",
-        "last_updated": "2026-09"
+        "last_updated": "2026-10"
       },
       "data": [
         {
@@ -2592,15 +2592,19 @@
         },
         {
           "period": "2026-07",
-          "value": 131.187
+          "value": 131.185
         },
         {
           "period": "2026-08",
-          "value": 131.611
+          "value": 131.625
         },
         {
           "period": "2026-09",
-          "value": 132.257
+          "value": 132.283
+        },
+        {
+          "period": "2026-10",
+          "value": 132.703
         }
       ]
     },
@@ -2614,7 +2618,7 @@
         "value_type": "index",
         "frequency": "monthly",
         "seasonal_adjustment": "SA",
-        "last_updated": "2026-09"
+        "last_updated": "2026-10"
       },
       "data": [
         {
@@ -3463,11 +3467,15 @@
         },
         {
           "period": "2026-08",
-          "value": 130.489
+          "value": 130.505
         },
         {
           "period": "2026-09",
-          "value": 130.902
+          "value": 130.929
+        },
+        {
+          "period": "2026-10",
+          "value": 131.312
         }
       ]
     }

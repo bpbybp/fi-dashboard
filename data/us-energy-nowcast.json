@@ -9,7 +9,7 @@
         "sa": "NSA",
         "freq": "monthly-avg-of-weekly",
         "last_updated": "2026-11",
-        "last_weeks": 4
+        "last_weeks": 5
       },
       "data": [
         {
@@ -1084,8 +1084,8 @@
         },
         {
           "period": "2026-11",
-          "value": 3.8987499999999997,
-          "weeks": 4
+          "value": 3.8199999999999994,
+          "weeks": 5
         }
       ]
     },
@@ -2170,8 +2170,8 @@
         },
         {
           "period": "2026-11",
-          "value": 92.71,
-          "weeks": 12
+          "value": 90.43294117647058,
+          "weeks": 17
         }
       ]
     },
