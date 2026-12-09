@@ -8,8 +8,8 @@
         "unit": "Dollars per Gallon",
         "sa": "NSA",
         "freq": "monthly-avg-of-weekly",
-        "last_updated": "2026-11",
-        "last_weeks": 5
+        "last_updated": "2026-12",
+        "last_weeks": 1
       },
       "data": [
         {
@@ -1086,6 +1086,11 @@
           "period": "2026-11",
           "value": 3.8199999999999994,
           "weeks": 5
+        },
+        {
+          "period": "2026-12",
+          "value": 3.464,
+          "weeks": 1
         }
       ]
     },
@@ -1095,7 +1100,7 @@
         "unit": "Dollars per Barrel",
         "sa": "NSA",
         "freq": "monthly-avg-of-daily",
-        "last_updated": "2026-11"
+        "last_updated": "2026-12"
       },
       "data": [
         {
@@ -2170,8 +2175,13 @@
         },
         {
           "period": "2026-11",
-          "value": 90.43294117647058,
-          "weeks": 17
+          "value": 89.3795,
+          "weeks": 20
+        },
+        {
+          "period": "2026-12",
+          "value": 86.72,
+          "weeks": 1
         }
       ]
     },
