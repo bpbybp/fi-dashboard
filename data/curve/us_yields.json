@@ -1,7 +1,7 @@
 {
   "meta": {
     "module": "CP",
-    "updated_at": "2026-12-10",
+    "updated_at": "2026-12-11",
     "source": "FRED",
     "unit": "percent",
     "series": {
@@ -59441,6 +59441,13 @@
       "dgs2": 4.78,
       "dgs5": 4.78,
       "dgs10": 4.93,
+      "effr": 4.14
+    },
+    {
+      "date": "2026-12-11",
+      "dgs2": 4.74,
+      "dgs5": 4.73,
+      "dgs10": 4.88,
       "effr": 4.14
     }
   ]
