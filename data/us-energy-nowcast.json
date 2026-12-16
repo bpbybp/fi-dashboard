@@ -9,7 +9,7 @@
         "sa": "NSA",
         "freq": "monthly-avg-of-weekly",
         "last_updated": "2026-12",
-        "last_weeks": 1
+        "last_weeks": 2
       },
       "data": [
         {
@@ -1089,8 +1089,8 @@
         },
         {
           "period": "2026-12",
-          "value": 3.464,
-          "weeks": 1
+          "value": 3.4284999999999997,
+          "weeks": 2
         }
       ]
     },
@@ -2180,8 +2180,8 @@
         },
         {
           "period": "2026-12",
-          "value": 86.72,
-          "weeks": 1
+          "value": 85.29333333333334,
+          "weeks": 6
         }
       ]
     },
@@ -2191,7 +2191,7 @@
         "unit": "Index 1982-1984=100",
         "sa": "SA",
         "freq": "monthly",
-        "last_updated": "2026-10"
+        "last_updated": "2026-11"
       },
       "data": [
         {
@@ -3045,6 +3045,10 @@
         {
           "period": "2026-10",
           "value": 340.197
+        },
+        {
+          "period": "2026-11",
+          "value": 324.69
         }
       ]
     },
@@ -3054,7 +3058,7 @@
         "unit": "Index 1982-1984=100",
         "sa": "SA",
         "freq": "monthly",
-        "last_updated": "2026-10"
+        "last_updated": "2026-11"
       },
       "data": [
         {
@@ -3908,6 +3912,10 @@
         {
           "period": "2026-10",
           "value": 352.134
+        },
+        {
+          "period": "2026-11",
+          "value": 353.972
         }
       ]
     }

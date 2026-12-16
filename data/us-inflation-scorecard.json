@@ -11,12 +11,8 @@
       "cleveland": "클리블랜드 연은 (클리블랜드 나우캐스트)",
       "actual": "실제"
     },
-    "last_actual": "2026-10",
+    "last_actual": "2026-11",
     "recent_actual_yoy": [
-      {
-        "month": "2025-08",
-        "yoy": 2.94
-      },
       {
         "month": "2025-09",
         "yoy": 3.02
@@ -64,6 +60,10 @@
       {
         "month": "2026-09",
         "yoy": 3.72
+      },
+      {
+        "month": "2026-11",
+        "yoy": 3.73
       }
     ]
   },
@@ -449,7 +449,7 @@
     },
     {
       "month": "2026-11",
-      "frozen": false,
+      "frozen": true,
       "seasonal": {
         "mm": 0.264,
         "yoy": 4.09
@@ -499,6 +499,91 @@
             "gas_delta_mm": -9.059,
             "mm": -0.389,
             "yoy": 3.41
+          }
+        ]
+      },
+      "sealed": {
+        "yoy": null,
+        "late": false
+      },
+      "consensus": {
+        "yoy": null,
+        "late": false
+      },
+      "cleveland": {
+        "yoy": null,
+        "late": false
+      },
+      "actual": {
+        "yoy": 3.73,
+        "mm": -0.083
+      },
+      "miss_reason": null,
+      "errors": {
+        "seasonal": 0.36,
+        "combined": 0.04,
+        "sealed": null,
+        "consensus": null,
+        "cleveland": null
+      },
+      "frozen_manual": {
+        "sealed": false,
+        "consensus": false,
+        "cleveland": false
+      }
+    },
+    {
+      "month": "2026-12",
+      "frozen": false,
+      "seasonal": {
+        "mm": 0.279,
+        "yoy": 3.71
+      },
+      "combined": {
+        "mm": 0.021,
+        "yoy": 3.45,
+        "reg": {
+          "b": 0.523,
+          "r2": 0.929,
+          "w_e": 0.075
+        }
+      },
+      "band": {
+        "month": "2026-12",
+        "passthrough": {
+          "b": 0.469,
+          "r2": 0.767,
+          "n": 24,
+          "method": "WTI m/m → 휘발유 m/m, 24개월 디시즌·점-시점 회귀",
+          "note": "스팟 유지 가정 (FRED 단일 스팟 DCOILWTICO만 가용 — 선물 커브 미반영). ±20%는 현 스팟 대비 레벨 충격."
+        },
+        "base": {
+          "mm": 0.021,
+          "yoy": 3.45,
+          "w_e": 0.075,
+          "b_ge": 0.523
+        },
+        "branches": [
+          {
+            "key": "up20",
+            "shock": 20,
+            "gas_delta_mm": 9.372,
+            "mm": 0.389,
+            "yoy": 3.83
+          },
+          {
+            "key": "hold",
+            "shock": 0,
+            "gas_delta_mm": 0,
+            "mm": 0.021,
+            "yoy": 3.45
+          },
+          {
+            "key": "down20",
+            "shock": -20,
+            "gas_delta_mm": -9.372,
+            "mm": -0.347,
+            "yoy": 3.07
           }
         ]
       },
