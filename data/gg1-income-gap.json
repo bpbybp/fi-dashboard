@@ -1,8 +1,8 @@
 {
   "meta": {
     "module": "GG-1",
-    "updated_at": "2026-10-01T00:00:00Z",
-    "last_monthly": "2026-10",
+    "updated_at": "2026-11-01T00:00:00Z",
+    "last_monthly": "2026-11",
     "last_quarter": "2026Q3",
     "source": "ECOS",
     "series_codes": {
@@ -46,16 +46,6 @@
     "notes": "y/y=원계열 전년동기비. 월간 tot/export/import·분기 gdp/gdi 는 레벨→y/y 계산. export/import y/y 는 교역조건(순상품)의 줄다리기 분해용 보조지표(계약통화기준, 환율효과 제거) — 순상품교역조건과 정확 일치 아님(가중·연쇄식 차이). gap_actual_pp=gdi_yoy−gdp_yoy. gap_proxy_pp_{5y,10y,all}=β_lookback×tot_yoy_pct(월간)/×분기평균 tot_yoy(분기). β=절편없는 OLS(분기평균 tot_yoy vs gap_actual), R²은 무절편 규약(uncentered). updated_at 은 wall-clock 아닌 최신 월간 vintage 파생(파일 불변성)."
   },
   "monthly": [
-    {
-      "date": "2011-11",
-      "tot_index": 91.39,
-      "tot_yoy_pct": -9.1,
-      "export_price_yoy_pct": 1.34,
-      "import_price_yoy_pct": 9.8,
-      "gap_proxy_pp_5y": -5.17,
-      "gap_proxy_pp_10y": -4.6,
-      "gap_proxy_pp_all": -3.89
-    },
     {
       "date": "2011-12",
       "tot_index": 89.7,
@@ -1840,11 +1830,21 @@
       "date": "2026-10",
       "tot_index": 117.12,
       "tot_yoy_pct": 21.32,
-      "export_price_yoy_pct": 45.5,
-      "import_price_yoy_pct": 20.52,
+      "export_price_yoy_pct": 46.15,
+      "import_price_yoy_pct": 21.03,
       "gap_proxy_pp_5y": 12.12,
       "gap_proxy_pp_10y": 10.79,
       "gap_proxy_pp_all": 9.11
+    },
+    {
+      "date": "2026-11",
+      "tot_index": 115.99,
+      "tot_yoy_pct": 18.07,
+      "export_price_yoy_pct": 41.96,
+      "import_price_yoy_pct": 15.53,
+      "gap_proxy_pp_5y": 10.27,
+      "gap_proxy_pp_10y": 9.14,
+      "gap_proxy_pp_all": 7.72
     }
   ],
   "quarterly": [
