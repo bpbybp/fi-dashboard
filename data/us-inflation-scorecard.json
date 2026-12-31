@@ -372,7 +372,7 @@
     },
     {
       "month": "2026-10",
-      "frozen": false,
+      "frozen": true,
       "seasonal": {
         "mm": 0.322,
         "yoy": null
@@ -426,17 +426,20 @@
         ]
       },
       "sealed": {
-        "yoy": null
+        "yoy": null,
+        "late": false
       },
       "consensus": {
-        "yoy": null
+        "yoy": null,
+        "late": false
       },
       "cleveland": {
-        "yoy": null
+        "yoy": null,
+        "late": false
       },
       "actual": {
         "yoy": null,
-        "mm": null
+        "mm": 0.35
       },
       "miss_reason": null,
       "errors": {
@@ -445,6 +448,11 @@
         "sealed": null,
         "consensus": null,
         "cleveland": null
+      },
+      "frozen_manual": {
+        "sealed": false,
+        "consensus": false,
+        "cleveland": false
       }
     },
     {

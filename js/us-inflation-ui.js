@@ -351,7 +351,7 @@ function renderScorecard(card) {
     }
     const actual = (row.actual && row.actual.yoy != null)
       ? `<td class="actual">${row.actual.yoy.toFixed(1)}</td>` : '<td class="na">–</td>';
-    const reason = `<td class="reason">${row.miss_reason ? row.miss_reason : (row.frozen ? '' : '<span style="color:var(--accent)">예측 진행중</span>')}</td>`;
+    const reason = `<td class="reason">${row.miss_reason ? row.miss_reason : (row.frozen ? (row.actual?.yoy == null ? '작년 같은 달 지수가 없어 채점 불가' : '') : '<span style="color:var(--accent)">예측 진행중</span>')}</td>`;
     return `<tr${cls}><td class="month">${row.month}</td>${preds}<td class="branch">${branch}</td>${actual}${reason}</tr>`;
   }).join('');
 

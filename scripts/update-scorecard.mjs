@@ -49,13 +49,19 @@ function main() {
       finalizeFrozen(row);
       continue;
     }
+    // 실측 지수는 나왔지만 y/y 기준월(12개월 전)이 결측인 달(예: 2026-10 ← 2025-10 셧다운 미발표):
+    // y/y 채점은 불가(null)해도 발표는 끝났으므로 동결한다. 동결하지 않으면 라이브 행으로 남아
+    // 화면의 '다음 발표 예상'이 이 행을 집어 통째로 사라진다.
+    const hasIndex = headlineData.some((p) => p.period === row.month);
     const ay = actualYoY(row.month, headlineData);
-    if (ay != null) {
+    if (ay != null || hasIndex) {
       row.actual = { yoy: r2(ay), mm: r3(headlineMoM(row.month, headlineData)) };
       row.frozen = true;
       // 동결 시점 수동 컬럼 존재 스냅샷(late 기준선).
-      row.frozen_manual = row.frozen_manual || {};
-      for (const k of MANUAL) row.frozen_manual[k] = row[k]?.yoy != null;
+      if (!row.frozen_manual) {
+        row.frozen_manual = {};
+        for (const k of MANUAL) row.frozen_manual[k] = row[k]?.yoy != null;
+      }
       finalizeFrozen(row);
     }
   }
