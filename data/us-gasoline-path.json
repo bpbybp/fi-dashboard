@@ -1,0 +1,11 @@
+{
+  "source": "EIA Short-Term Energy Outlook",
+  "note": "일반 휘발유 소매가 분기 전망(달러/갤런). 수동 입력 — STEO 발표(매월) 때 quarters와 released를 함께 고친다. 마지막 분기 이후 달은 그 수준을 유지한다.",
+  "released": "2026-12-07",
+  "quarters": {
+    "2027-Q1": 3.45,
+    "2027-Q2": 3.75,
+    "2027-Q3": 3.68,
+    "2027-Q4": 3.2
+  }
+}

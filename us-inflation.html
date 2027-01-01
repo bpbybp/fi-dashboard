@@ -84,6 +84,9 @@
   .annual-unit { color: var(--muted); font-weight: 400; margin-left: 5px; }
   .annual-gap { color: var(--forecast); font-family: var(--mono); font-size: 10px; margin-left: 6px; }
   .annual-val { font-size: 27px; font-weight: 700; font-family: var(--mono); color: var(--forecast); letter-spacing: -0.01em; margin-top: 4px; }
+  .annual-cols { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 6px; }
+  .annual-ver { font-size: 11px; color: var(--muted); }
+  .annual-col.v2 .annual-val { color: #bc8cff; }
   .annual-parts { font-size: 10px; color: var(--muted); font-family: var(--mono); margin-top: 4px; }
 
   .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
@@ -238,7 +241,7 @@
   <!-- 연평균 y-y 요약 (전망 경로 기준) -->
   <div class="annual-head">
     <h2>연평균 y-y 전망</h2>
-    <span class="hint">전망 경로(입력·시즈널 가이드) 기준 · 익년 12월까지 자동 연장</span>
+    <span class="hint">v1 = 같은 달 평균 · v2 = 근원 감쇠 + 식품 + 에너지 · 익년 12월까지 자동 연장</span>
   </div>
   <div class="annual" id="annual-summary"></div>
 

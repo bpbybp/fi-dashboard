@@ -5,10 +5,13 @@
 
 import { buildForecastUS, missingPeriods, annualYoYSummaryUS } from './us-inflation-calc.js';
 import { renderIndexChart, renderMmChart, renderYoyChart } from './us-inflation-chart.js';
+import { buildV2, V2_PARAMS } from './us-inflation-v2.js';
 import { cumulativeError, PREDICTION_COLUMNS, OIL_BRANCH_LABELS } from './us-inflation-scorecard.js';
 
 const DATA_URL = 'data/us-inflation.json';
 const SCORECARD_URL = 'data/us-inflation-scorecard.json';
+const ENERGY_URL = 'data/us-energy-nowcast.json';
+const GASPATH_URL = 'data/us-gasoline-path.json';
 const LS_KEY = 'us-inflation-forecast';
 const SERIES_ORDER = ['us-cpi-headline', 'us-cpi-core', 'us-pce-headline', 'us-pce-core'];
 const SERIES_LABEL = {
@@ -27,6 +30,7 @@ const state = {
   overridesBySeries: {},// { seriesId: { 'YYYY-MM': mm(number) } }
 };
 
+let V2_INPUT = { energy: null, gasPath: null }; // v2 헤드라인 입력. 못 읽으면 v2 헤드라인만 숨김
 let DATA = null; // { series: { id: { meta, data } } }
 
 // ── 저장/로드 (OO 규약: 단일 객체 덮어쓰기, try/catch, 방어적 병합) ──
@@ -90,6 +94,18 @@ function compute() {
   return buildForecastUS(activeEntry().data, scenario(), meta(), state.forecastMonths);
 }
 
+function computeV2(hold = false) {
+  return buildV2({
+    seriesId: state.activeSeries,
+    series: DATA.series,
+    energy: V2_INPUT.energy?.series,
+    quarters: V2_INPUT.gasPath?.quarters,
+    overrides: scenario().mm_overrides,
+    forecastMonths: state.forecastMonths,
+    hold,
+  });
+}
+
 // ── 포맷 ──
 function fmt(v, d = 2) { return (typeof v !== 'number' || !Number.isFinite(v)) ? '—' : v.toFixed(d); }
 function fmtSigned(v, d = 2) {
@@ -101,12 +117,14 @@ function fmtSigned(v, d = 2) {
 function renderAll() {
   const result = compute();
   const unit = activeEntry().meta.unit;
-  renderYoyChart(document.getElementById('chart-yoy'), result, { yyMonths: state.yyMonths });
+  const v2 = computeV2();
+  const v2Hold = state.activeSeries.endsWith('headline') ? computeV2(true) : null;
+  renderYoyChart(document.getElementById('chart-yoy'), result, { yyMonths: state.yyMonths, v2: v2?.yoy_forecast });
   renderIndexChart(document.getElementById('chart-index'), result, { unit });
   renderMmChart(document.getElementById('chart-mm'), result);
   renderSeriesBar();
   renderSelector();
-  renderAnnual(annualYoYSummaryUS(activeEntry().data, scenario(), meta()));
+  renderAnnual(annualYoYSummaryUS(activeEntry().data, scenario(), meta()), v2?.annual, v2Hold?.annual);
   renderSummary(result);
   renderEditor(result);
   renderFootnote();
@@ -114,7 +132,7 @@ function renderAll() {
 
 // ── 연평균 y-y 요약 카드 ──
 // m-m 입력·윈도우 토글·시리즈 전환 모두 renderAll을 거치므로 여기서 자동 재계산됨.
-function renderAnnual(summary) {
+function renderAnnual(summary, v2Years, holdYears) {
   const el = document.getElementById('annual-summary');
   if (!el) return;
   if (!summary || summary.years.length === 0) { el.innerHTML = ''; return; }
@@ -123,11 +141,21 @@ function renderAnnual(summary) {
     if (y.actual > 0) parts.push(`실측 ${y.actual}M`);
     parts.push(`입력 ${y.input}M`);
     parts.push(`가이드 ${y.guide}M`);
+    const v2 = v2Years?.find((x) => x.year === y.year);
+    const hold = holdYears?.find((x) => x.year === y.year);
+    const showHold = v2 && hold && Math.abs(hold.avg - v2.avg) >= 0.005;
+    const v2Html = v2 ? `
+          <div class="annual-col v2"><div class="annual-ver">v2 성분형</div>
+            <div class="annual-val">${fmtSigned(v2.avg, 2)}<span class="stat-unit">%</span></div>
+            ${showHold ? `<div class="annual-parts">휘발유 현재 수준 유지 시 ${fmtSigned(hold.avg, 2)}%</div>` : ''}</div>` : '';
     const gap = y.complete ? '' : `<span class="annual-gap">${y.months}개월 평균</span>`;
     return `
       <div class="annual-item">
         <div class="annual-year">${y.year}<span class="annual-unit">연평균</span>${gap}</div>
-        <div class="annual-val">${fmtSigned(y.avg, 2)}<span class="stat-unit">%</span></div>
+        <div class="annual-cols">
+          <div class="annual-col"><div class="annual-ver">v1 시즈널</div>
+            <div class="annual-val">${fmtSigned(y.avg, 2)}<span class="stat-unit">%</span></div></div>${v2Html}
+        </div>
         <div class="annual-parts">${parts.join(' + ')}</div>
       </div>`;
   }).join('');
@@ -168,8 +196,8 @@ function renderSummary(result) {
   const cards = [
     { label: '최신 실측', sub: lastIdx?.period ?? '—', main: fmt(lastIdx?.value, 2), unit: 'idx' },
     { label: '최신 y-y', sub: lastHist?.period ?? '—', main: fmtSigned(lastHist?.value, 2), unit: '%' },
-    { label: '전망 종점 y-y', sub: lastFcst?.period ?? '—', main: fmtSigned(lastFcst?.value, 2), unit: '%' },
-    { label: '전망기간 평균 y-y', sub: `${state.forecastMonths}개월`, main: fmtSigned(fcstAvg, 2), unit: '%' },
+    { label: '전망 종점 y-y (v1)', sub: lastFcst?.period ?? '—', main: fmtSigned(lastFcst?.value, 2), unit: '%' },
+    { label: '전망기간 평균 y-y (v1)', sub: `${state.forecastMonths}개월`, main: fmtSigned(fcstAvg, 2), unit: '%' },
     { label: '최근 6M m-m 평균', sub: '연율화 아님', main: fmtSigned(result.guide.recent_6m_avg, 3), unit: '%' },
   ];
   el.innerHTML = cards.map((c) => `
@@ -223,7 +251,8 @@ function renderFootnote() {
   el.innerHTML = `
     ${gapLine}
     <div>모든 시리즈는 <span class="k">계절조정(SA)</span> 지수(FRED). 산출 y-y는 SA 기준이라 BLS/BEA 공표 y-y(NSA)와 ±0.1%p 내외 괴리 가능.</div>
-    <div>시즈널 가이드는 각 전망 시점 기준 최근 <span class="k">${state.windowYears}년</span> 같은 달 m-m의 rolling 평균(적재 2009~, 윈도우 5/10/15년 선택 — 표시 구간과 별개). 연준 공식 목표는 헤드라인 PCE 2% (근원 PCE는 기조 판단 참고지표); 차트의 2% 수평선은 참고용.</div>`;
+    <div>시즈널 가이드는 각 전망 시점 기준 최근 <span class="k">${state.windowYears}년</span> 같은 달 m-m의 rolling 평균(적재 2009~, 윈도우 5/10/15년 선택 — 표시 구간과 별개). 연준 공식 목표는 헤드라인 PCE 2% (근원 PCE는 기조 판단 참고지표); 차트의 2% 수평선은 참고용.</div>
+    <div><span class="k">v2 성분형</span>: 근원은 최근 12개월 평균 m-m에서 목표(연율 CPI ${V2_PARAMS.target.cpi}%, PCE ${V2_PARAMS.target.pce.toFixed(1)}%)로 반감기 ${V2_PARAMS.halfLife}개월 감쇠, 헤드라인은 근원·식품·에너지 가중합. 시즈널 윈도우 선택과 무관하며 m-m 입력은 v1·v2에 똑같이 적용. ${V2_INPUT.gasPath ? `휘발유 경로 EIA STEO <span class="k">${V2_INPUT.gasPath.released}</span> 발표분` : '휘발유 경로 파일이 없어 현재 수준 유지로 계산'}, 비휘발유 에너지 월 +${V2_PARAMS.nonGasMM.toFixed(2)}% 가정.</div>`;
 }
 
 // ── 컨트롤 바인딩 ──
@@ -496,6 +525,9 @@ export async function initUS() {
     document.getElementById('app').innerHTML = '<div class="empty">시리즈 데이터가 비어 있습니다.</div>';
     return;
   }
+  const optional = (url) => fetch(url, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [energy, gasPath] = await Promise.all([optional(ENERGY_URL), optional(GASPATH_URL)]);
+  V2_INPUT = { energy, gasPath };
   bindControls();
   syncControlActive();
   renderAll();
