@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { nextPeriod } from '../js/calc.js';
-import { coreFadeMM, extendGasoline, energyPathMM, v2MMPath, buildV2 } from '../js/us-inflation-v2.js';
+import { coreFadeMM, extendGasoline, energyPathMM, v2MMPath, buildV2, buildSeasonalEx } from '../js/us-inflation-v2.js';
 import { buildForecastUS } from '../js/us-inflation-calc.js';
 
 const near = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} ≉ ${b} (±${tol})`);
@@ -76,4 +76,20 @@ test('buildV2: 전 달 입력하면 v1과 같은 y-y, 24개월 지평도 결측 
   assert.equal(v2.yoy_forecast.length, 24);
   v2.yoy_forecast.forEach((x, i) => near(x.value, v1.yoy_forecast[i].value));
   assert.deepEqual(v2.annual.map((y) => y.year), [2026, 2027]);
+});
+
+test('시즈널(21~22 제외): 급등기 표본만 빠지고 v1 경로는 그대로', () => {
+  const surge = { 'us-cpi-headline': { data: idx('2015-01', N, (p) => (/^202[12]-/.test(p) ? 0.8 : 0.3)) } };
+  const ex = buildSeasonalEx({ seriesId: 'us-cpi-headline', series: surge, forecastMonths: 24 });
+  ex.mm_path.forEach((p) => near(p.value, 0.3, 1e-6));
+  assert.equal(ex.yoy_forecast.length, 24);
+  const v1 = buildForecastUS(surge['us-cpi-headline'].data, { mm_overrides: [] }, { window_years: 10 }, 12);
+  assert.ok(v1.mm_forecast[1].value > 0.35);
+});
+
+test('시즈널(21~22 제외): 입력한 달은 입력값 우선, 5년 창에서도 결측 없음', () => {
+  const ov = [{ period: '2026-12', mm: 1 }];
+  const a = buildSeasonalEx({ seriesId: 'us-cpi-headline', series, windowYears: 5, overrides: ov });
+  const b = buildSeasonalEx({ seriesId: 'us-cpi-headline', series, windowYears: 5 });
+  assert.ok(a.yoy_forecast[0].value > b.yoy_forecast[0].value);
 });

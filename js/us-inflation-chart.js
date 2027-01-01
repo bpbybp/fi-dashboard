@@ -9,6 +9,7 @@ import { nextPeriod, comparePeriods } from './calc.js';
 
 const FONT = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 export const V2_COLOR = '#bc8cff'; // us-inflation.html --v2 와 같은 값
+export const EX_COLOR = '#2dd4bf'; // us-inflation.html .annual-col.ex 와 같은 값
 const CONFIG = { displayModeBar: false, responsive: true };
 
 function baseLayout(title, yTitle, extra = {}) {
@@ -94,6 +95,10 @@ export function renderYoyChart(el, result, opts = {}) {
     traces.push({ ...denseXY(bridge(histSlice, yoy_forecast)), name: v2Label(opts), mode: 'lines', connectgaps: false, line: { color: COLORS.forecast, width: 1.8, dash: 'dot' } });
   }
   const v2 = opts.v2 || [];
+  const ex = opts.ex || [];
+  if (ex.length > 0) {
+    traces.push({ ...denseXY(bridge(histSlice, ex)), name: '시즈널 (21~22 제외)', mode: 'lines', connectgaps: false, line: { color: EX_COLOR, width: 1.8, dash: 'dashdot' } });
+  }
   if (v2.length > 0) {
     traces.push({ ...denseXY(bridge(histSlice, v2)), name: '전망 v2 (성분형)', mode: 'lines', connectgaps: false, line: { color: V2_COLOR, width: 1.8, dash: 'dash' } });
   }
@@ -103,17 +108,26 @@ export function renderYoyChart(el, result, opts = {}) {
     layout.shapes = [{ type: 'line', xref: 'paper', x0: 0, x1: 1, y0: t, y1: t, line: { color: COLORS.target, width: 1, dash: 'dash' } }];
     layout.annotations = [{ xref: 'paper', x: 0, xanchor: 'left', y: t, yanchor: 'bottom', text: `목표 ${t}%`, showarrow: false, font: { color: COLORS.target, size: 9 } }];
   }
-  // 끝점 값 라벨(v1·v2). 두 값이 붙으면 위아래로 벌린다.
-  const e1 = yoy_forecast[yoy_forecast.length - 1];
-  const e2 = v2[v2.length - 1];
-  if (e1 && e2) {
-    const up = e1.value >= e2.value ? 1 : -1;
-    const tag = (p, name, color, dir) => ({
-      x: p.period, y: p.value, xanchor: 'left', xshift: 6, yshift: 7 * dir, showarrow: false,
-      text: `${name} ${p.value.toFixed(1)}`, font: { color, size: 11 },
-    });
-    layout.margin.r = 58;
-    layout.annotations = [...(layout.annotations || []), tag(e1, 'v1', COLORS.forecast, up), tag(e2, 'v2', V2_COLOR, -up)];
+  // 끝점 값 라벨(v1·제외·v2). 값이 붙으면 위에서부터 최소 간격으로 벌린다.
+  const ends = [
+    { p: yoy_forecast[yoy_forecast.length - 1], name: 'v1', color: COLORS.forecast },
+    { p: ex[ex.length - 1], name: '제외', color: EX_COLOR },
+    { p: v2[v2.length - 1], name: 'v2', color: V2_COLOR },
+  ].filter((e) => e.p).sort((a, b) => b.p.value - a.p.value);
+  if (ends.length > 1) {
+    const ys = [...histSlice, ...yoy_forecast, ...ex, ...v2].map((p) => p.value);
+    const pxPer = 230 / Math.max(Math.max(...ys) - Math.min(...ys), 0.1); // plot 높이 약 230px
+    let prev = Infinity;
+    layout.margin.r = 66;
+    layout.annotations = [...(layout.annotations || []), ...ends.map(({ p, name, color }) => {
+      const px = p.value * pxPer;
+      const at = Math.min(px, prev - 14);
+      prev = at;
+      return {
+        x: p.period, y: p.value, xanchor: 'left', xshift: 6, yshift: at - px, showarrow: false,
+        text: `${name} ${p.value.toFixed(1)}`, font: { color, size: 11 },
+      };
+    })];
   }
   Plotly.react(el, traces, layout, CONFIG);
 }

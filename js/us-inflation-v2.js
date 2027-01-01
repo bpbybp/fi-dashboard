@@ -115,15 +115,35 @@ export function v2MMPath({ seriesId, series, energy, quarters, n, hold = false, 
   return out.every((p) => Number.isFinite(p.value)) ? out : null;
 }
 
+// 익년 12월까지의 개월 수와 화면 전망 기간 중 긴 쪽.
+function horizon(data, forecastMonths) {
+  const end = lastPeriod(data);
+  const target = `${Number(end.slice(0, 4)) + 1}-12`;
+  let n = 0;
+  for (let p = end; comparePeriods(p, target) < 0; p = nextPeriod(p)) n++;
+  return Math.max(n, forecastMonths);
+}
+
+/**
+ * 시즈널(2021~22년 제외): v1과 같은 '같은 달 평균'인데 2021-01~2022-12 m-m을 표본에서 뺀다.
+ * 창 길이는 늘리지 않는다. windowYears 는 화면의 시즈널 윈도우 선택을 그대로 따른다.
+ */
+export function buildSeasonalEx({ seriesId, series, windowYears = 10, overrides = [], forecastMonths = 12 }) {
+  const data = series[seriesId].data;
+  const path = seasonalAvgMM(noSurge(computeMMGapAware(data)), windowYears, lastPeriod(data), horizon(data, forecastMonths));
+  return path.every((p) => Number.isFinite(p.value)) ? runPath({ seriesId, data, path, overrides, forecastMonths }) : null;
+}
+
 /** v2 경로를 v1 계산기에 태워 y-y 경로와 연평균을 산출. 사용자 입력(overrides)은 v1과 똑같이 우선한다. */
 export function buildV2({ seriesId, series, energy, quarters, overrides = [], forecastMonths = 12, hold = false }) {
   const data = series[seriesId].data;
-  const endYear = Number(lastPeriod(data).slice(0, 4));
-  let n = 0;
-  for (let p = lastPeriod(data); comparePeriods(p, `${endYear + 1}-12`) < 0; p = nextPeriod(p)) n++;
-  n = Math.max(n, forecastMonths);
+  const n = horizon(data, forecastMonths);
   const path = v2MMPath({ seriesId, series, energy, quarters, n, hold });
-  if (!path) return null;
+  return path && runPath({ seriesId, data, path, overrides, forecastMonths });
+}
+
+// m-m 경로(+사용자 입력)를 v1 계산기에 태운다.
+function runPath({ seriesId, data, path, overrides, forecastMonths }) {
   const mm = new Map(path.map((p) => [p.period, p.value]));
   for (const o of overrides) if (mm.has(o.period)) mm.set(o.period, o.mm);
   const scenario = { series_id: seriesId, scenario_id: 'v2', mm_overrides: [...mm].map(([period, v]) => ({ period, mm: v })) };
